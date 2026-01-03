@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Triptide</title>
+  <link rel="stylesheet" href="style.css">
+    <!--Preconnecting to Googlefonts-->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo"> <img src="../assets/triptide.png" alt="Triptide Logo"></div>
+    
+    <!-- Mobile Menu Toggle -->
+    <div class="menu-toggle" id="menuToggle">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    
+    <nav id="navMenu">
+      <a href="#">Home</a>
+      <a href="../dashboard/dashboard.html" class="login-btn">Get Started</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+     <!-- Animated Background Blobs -->
+  <div class="hero-blob hero-blob-1"></div>
+  <div class="hero-blob hero-blob-2"></div>
+  <div class="hero-blob hero-blob-3"></div>
+    <div class="hero-container">
+      <div class="hero-content">
+        <h1>Discover Your Perfect <span class="gradient-text">Journey</span></h1>
+        <p>Craft your ideal travel itinerary with smart planning and beautiful maps.</p>
+        
+        <div class="btn-group">
+          <a href="../dashboard/dashboard.html" class="btn primary">Start Planning →</a>
+        </div>
+      </div>
+      
+      <!-- 3D GLOBE CONTAINER -->
+      <div class="hero-globe">
+        <div id="globe-container"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="features">
+    <div class="features-header">
+      <h2>Why Choose <span class="gradient-text">Triptide</span>?</h2>
+    </div>
+    
+    <div class="features-grid">
+      <div class="feature-card" data-aos>
+        <div class="feature-icon-wrapper">
+          <img src="https://cdn-icons-png.flaticon.com/512/4149/4149678.png" alt="AI Icon" class="feature-icon">
+        </div>
+        <h3>Smart Itinerary Builder</h3>
+        <p>Get personalized, day-by-day travel plans based on your destination and preferences.</p>
+      </div>
+      
+      <div class="feature-card" data-aos>
+        <div class="feature-icon-wrapper">
+          <img src="https://cdn-icons-png.flaticon.com/512/854/854894.png" alt="Map Icon" class="feature-icon">
+        </div>
+        <h3>Interactive Maps</h3>
+        <p>See your journey unfold visually with live maps.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="destinations" class="destinations">
+    <div class="destinations-header">
+      <h2>Popular <span class="gradient-text">Destinations</span></h2>
+    </div>
+    
+    <!-- Loading State -->
+    <div class="destinations-loading" id="loading">
+      <div class="spinner"></div>
+      <p>Loading amazing destinations...</p>
+    </div>
+    
+    <!-- Gallery -->
+    <div class="gallery" id="gallery"></div>
+    
+    <!-- Modal -->
+    <div class="destination-modal" id="modal">
+      <div class="modal-overlay"></div>
+      <div class="modal-content">
+        <button class="modal-close" id="modalClose">✕</button>
+        <img src="" alt="" class="modal-image" id="modalImage">
+        <div class="modal-body">
+          <h3 class="modal-title" id="modalTitle"></h3>
+          <p class="modal-description" id="modalDescription"></p>
+          <a href="../dashboard/dashboard.html" class="btn primary modal-btn">Plan Trip Here →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <footer class="footer">
+    <div class="footer-bottom">
+     <p class="footer-copyright">© 2025 Triptide. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Three.js Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

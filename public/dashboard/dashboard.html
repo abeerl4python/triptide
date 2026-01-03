@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Travel Passport | Triptide</title>
+  <link rel="stylesheet" href="../landing/style.css">
+  <link rel="stylesheet" href="passport.css">
+  <!--Preconnecting to Googlefonts-->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800;900&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+  <!-- Importing Leaflet CSS for styling -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- Importing Leaflet JS fot interaction -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body class="passport-body">
+  
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="logo"><img src="../assets/triptide.png" alt="Triptide Logo"></div>
+    
+    <div class="menu-toggle" id="menuToggle">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    
+    <nav id="navMenu">
+      <a href="../landing/index.html">Home</a>
+      <a href="#" class="active">My Passport</a>
+    </nav>
+  </header>
+
+  <!-- Passport Book Container -->
+  <main class="passport-container">
+    
+    <!-- Passport Cover (Closed) -->
+    <div class="passport-cover active" id="passportCover">
+      <div class="cover-texture"></div>
+      <div class="cover-content">
+        <div class="cover-emblem">
+          <div class="emblem-circle">
+            <span class="emblem-icon">🌍</span>
+          </div>
+        </div>
+        <div class="cover-title">PASSPORT</div>
+        <div class="cover-subtitle">TRAVEL DOCUMENT</div>
+        <button class="open-passport-btn" onclick="openPassport()">
+          <span class="btn-text">Open Passport</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Passport Book (Open) -->
+    <div class="passport-book" id="passportBook">
+      
+      <!-- Book Header -->
+      <div class="book-header">
+        <div class="book-title">
+          <span class="book-icon">📖</span>
+          <span>My Travel Passport</span>
+        </div>
+        <div class="book-actions">
+          <button class="header-btn" onclick="closePassport()" title="Close Passport">
+            <span>Close Book</span>
+          </button>
+          <button class="header-btn primary" onclick="openCreateTripModal()" title="Add New Trip">
+            <span>➕ New Trip</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="passportEmpty" class="passport-empty">
+        <div class="empty-passport-icon">📖</div>
+        <h2>Your Passport is Empty</h2>
+        <p>Start your adventure by creating your first trip! Explore new destinations and build unforgettable memories.</p>
+  
+        <div class="passport-empty-actions">
+        <button class="header-btn primary" onclick="openCreateTripModal()">
+        <span>✈️</span>
+        Create Your First Trip
+        </button>
+        </div>
+      </div>
+
+      <!-- Passport Pages -->
+      <div class="passport-pages" id="passportPages">
+        
+        <!-- Left Page -->
+        <div class="page page-left" id="pageLeft">
+          <div class="page-texture"></div>
+          <div class="page-content">
+            <!-- Stamp will be inserted here by JavaScript -->
+          </div>
+          <div class="page-number">1</div>
+        </div>
+
+        <!-- Center Spine -->
+        <div class="book-spine"></div>
+
+        <!-- Right Page -->
+        <div class="page page-right" id="pageRight">
+          <div class="page-texture"></div>
+          <div class="page-content">
+            <!-- Boarding pass will be inserted here by JavaScript -->
+          </div>
+          <div class="page-number">2</div>
+        </div>
+
+      </div>
+
+      <!-- Page Navigation -->
+      <div class="page-navigation">
+        <button class="nav-btn" id="prevBtn" onclick="prevPage()" disabled>
+          <span>← Prev</span>
+        </button>
+        <div class="page-indicator">
+          Page <span id="currentPageNum">1</span> of <span id="totalPages">1</span>
+        </div>
+        <button class="nav-btn" id="nextBtn" onclick="nextPage()" disabled>
+          <span>Next →</span>
+        </button>
+      </div>
+
+      <!-- Bookmarks -->
+      <div class="bookmarks" id="bookmarks">
+        <!-- Bookmark will be inserted under this section -->
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Create Trip Modal -->
+  <div class="modal" id="createTripModal">
+    <div class="modal-overlay" onclick="closeModal('createTripModal')"></div>
+    <div class="modal-container modal-large">
+      <button class="modal-close" onclick="closeModal('createTripModal')">✕</button>
+      
+      <!-- Step Indicator -->
+      <div class="step-indicator">
+        <div class="step active" data-step="1">
+          <div class="step-number">1</div>
+          <div class="step-label">Destination</div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step" data-step="2">
+          <div class="step-number">2</div>
+          <div class="step-label">Dates</div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step" data-step="3">
+          <div class="step-number">3</div>
+          <div class="step-label">Theme</div>
+        </div>
+      </div>
+
+      <!-- Destination -->
+      <div class="modal-step active" data-step="1">
+        <h2 class="modal-title">Where do you want to go?</h2>
+        <p class="modal-description">Search for your dream destination</p>
+        
+        <div class="form-group">
+          <label class="form-label">🔍 Destination</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            id="destination" 
+            placeholder="e.g., Paris, Tokyo, New York..."
+            autocomplete="off"
+          >
+          <div class="suggestions-dropdown" id="suggestions"></div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-secondary" onclick="closeModal('createTripModal')">Cancel</button>
+          <button class="btn btn-primary" onclick="nextStep(2)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Dates Selection -->
+      <div class="modal-step" data-step="2">
+        <h2 class="modal-title">When are you traveling?</h2>
+        <p class="modal-description">Select your trip dates</p>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">📅 Start Date</label>
+            <input type="date" class="form-input" id="startDate">
+          </div>
+          <div class="form-group">
+            <label class="form-label">📅 End Date</label>
+            <input type="date" class="form-input" id="endDate">
+          </div>
+        </div>
+
+        <div class="trip-duration" id="tripDuration"></div>
+
+        <div class="modal-actions">
+          <button class="btn btn-secondary" onclick="prevStep(1)">← Back</button>
+          <button class="btn btn-primary" onclick="nextStep(3)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Theme Selection -->
+      <div class="modal-step" data-step="3">
+        <h2 class="modal-title">What's your travel style?</h2>
+        <p class="modal-description">Choose your trip theme (select one or more)</p>
+        
+        <div class="theme-grid">
+          <label class="theme-card">
+            <input type="checkbox" name="theme" value="adventure">
+            <div class="theme-content">
+              <span class="theme-icon">🏔️</span>
+              <span class="theme-name">Adventure</span>
+            </div>
+          </label>
+          
+          <label class="theme-card">
+            <input type="checkbox" name="theme" value="relaxation">
+            <div class="theme-content">
+              <span class="theme-icon">🏖️</span>
+              <span class="theme-name">Relaxation</span>
+            </div>
+          </label>
+          
+          <label class="theme-card">
+            <input type="checkbox" name="theme" value="culture">
+            <div class="theme-content">
+              <span class="theme-icon">🏛️</span>
+              <span class="theme-name">Culture</span>
+            </div>
+          </label>
+          
+          <label class="theme-card">
+            <input type="checkbox" name="theme" value="food">
+            <div class="theme-content">
+              <span class="theme-icon">🍽️</span>
+              <span class="theme-name">Food & Dining</span>
+            </div>
+          </label>
+          
+          <label class="theme-card">
+            <input type="checkbox" name="theme" value="shopping">
+            <div class="theme-content">
+              <span class="theme-icon">🛍️</span>
+              <span class="theme-name">Shopping</span>
+            </div>
+          </label>
+          
+          <label class="theme-card">
+            <input type="checkbox" name="theme" value="nature">
+            <div class="theme-content">
+              <span class="theme-icon">🌲</span>
+              <span class="theme-name">Nature</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-secondary" onclick="prevStep(2)">← Back</button>
+          <button class="btn btn-primary" onclick="createTrip()">
+            <span class="btn-loader" id="createLoader"></span>
+            Generate Itinerary
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Trip Detail Modal -->
+  <div class="modal" id="tripDetailModal">
+    <div class="modal-overlay" onclick="closeModal('tripDetailModal')"></div>
+    <div class="modal-container modal-detail">
+      <button class="modal-close" onclick="closeModal('tripDetailModal')">✕</button>
+      
+      <div class="trip-detail-header">
+        <div class="trip-detail-info">
+          <h2 class="trip-detail-title" id="detailTitle">Paris Adventure</h2>
+          <p class="trip-detail-dates" id="detailDates">June 5-10, 2025 • 5 days</p>
+          <div class="trip-detail-tags" id="detailTags"></div>
+        </div>
+        <div class="trip-detail-actions">
+          <button class="icon-btn danger" onclick="deleteTrip()" title="Delete">
+            <!-- Importing icon using heroicons-->
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon-trash" viewBox="0 0 20 20" fill="white">
+            <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="weather-widget" id="weatherWidget">
+       <div class="weather-loading">
+        <div class="loading-spinner"></div>
+        <p>Loading weather data...</p>
+        </div>
+      </div>
+
+      <div class="itinerary-container" id="itineraryContainer"></div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal('tripDetailModal')">Close</button>
+      </div>
+
+    </div>
+  </div>
+
+<!-- Edit Activity Modal -->
+<div class="modal" id="editActivityModal">
+  <div class="modal-overlay" onclick="closeModal('editActivityModal')"></div>
+  <div class="modal-container">
+    <button class="modal-close" onclick="closeModal('editActivityModal')">✕</button>
+    
+    <div class="modal-header-enhanced">
+      <div class="modal-icon-badge">
+        <!-- Importing icon using link-->
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ffe2d1" class="edit-icon">
+          <path d="M21.731 2.269a2.625 2.625 0 0 0-3.712 0l-1.157 1.157 3.712 3.712 1.157-1.157a2.625 2.625 0 0 0 0-3.712ZM19.513 8.199l-3.712-3.712-8.4 8.4a5.25 5.25 0 0 0-1.32 2.214l-.8 2.685a.75.75 0 0 0 .933.933l2.685-.8a5.25 5.25 0 0 0 2.214-1.32l8.4-8.4Z" />
+         <path d="M5.25 5.25a3 3 0 0 0-3 3v10.5a3 3 0 0 0 3 3h10.5a3 3 0 0 0 3-3V13.5a.75.75 0 0 0-1.5 0v5.25a1.5 1.5 0 0 1-1.5 1.5H5.25a1.5 1.5 0 0 1-1.5-1.5V8.25a1.5 1.5 0 0 1 1.5-1.5h5.25a.75.75 0 0 0 0-1.5H5.25Z" />
+        </svg>
+      </div>
+      <div class="modal-title-section">
+        <h2 id="activityModalTitle">Edit Activity</h2>
+        <p class="modal-subtitle">Day 1 • June 5, 2025</p>
+      </div>
+    </div>
+    
+    <form id="activityForm">
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="activityTime" class="form-label">🕐 Time</label>
+          <input 
+            type="time" 
+            id="activityTime" 
+            name="activityTime" 
+            class="form-input" 
+            required
+          >
+        </div>
+        
+        <div class="form-group">
+          <label for="activityName" class="form-label">📝 Activity Name</label>
+          <input 
+            type="text" 
+            id="activityName" 
+            name="activityName" 
+            class="form-input" 
+            placeholder="What are you doing?"
+            required
+          >
+        </div>
+        
+        <div class="form-group">
+          <label for="activityDuration" class="form-label">⏱️ Duration</label>
+          <select 
+            id="activityDuration" 
+            name="activityDuration" 
+            class="form-input" 
+          >
+            <option value="30 mins">30 minutes</option>
+            <option value="1 hour">1 hour</option>
+            <option value="1-2 hours" selected>1-2 hours</option>
+            <option value="2-3 hours">2-3 hours</option>
+            <option value="3-4 hours">3-4 hours</option>
+            <option value="Half day">Half day</option>
+            <option value="Full day">Full day</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="activityNotes" class="form-label">📋 Notes (Optional)</label>
+          <textarea 
+            id="activityNotes" 
+            name="activityNotes" 
+            class="form-input" 
+            placeholder="Any additional details..."
+            rows="3"
+          ></textarea>
+        </div>
+      </div>
+      
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('editActivityModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveActivityBtn">
+          <span id="activitySaveText">Add Activity</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Discover Places Modal -->
+<div class="modal" id="discoverPlacesModal">
+  <div class="modal-overlay" onclick="closeModal('discoverPlacesModal')"></div>
+  <div class="modal-container modal-large">
+    <button class="modal-close" onclick="closeModal('discoverPlacesModal')">✕</button>
+    
+    <div class="modal-header-enhanced">
+      <div class="modal-icon-badge">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ffe2d1" class="edit-icon">
+         <path d="M15.75 8.25a.75.75 0 0 1 .75.75c0 1.12-.492 2.126-1.27 2.812a.75.75 0 1 1-.992-1.124A2.243 2.243 0 0 0 15 9a.75.75 0 0 1 .75-.75Z" />
+         <path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25ZM4.575 15.6a8.25 8.25 0 0 0 9.348 4.425 1.966 1.966 0 0 0-1.84-1.275.983.983 0 0 1-.97-.822l-.073-.437c-.094-.565.25-1.11.8-1.267l.99-.282c.427-.123.783-.418.982-.816l.036-.073a1.453 1.453 0 0 1 2.328-.377L16.5 15h.628a2.25 2.25 0 0 1 1.983 1.186 8.25 8.25 0 0 0-6.345-12.4c.044.262.18.503.389.676l1.068.89c.442.369.535 1.01.216 1.49l-.51.766a2.25 2.25 0 0 1-1.161.886l-.143.048a1.107 1.107 0 0 0-.57 1.664c.369.555.169 1.307-.427 1.605L9 13.125l.423 1.059a.956.956 0 0 1-1.652.928l-.679-.906a1.125 1.125 0 0 0-1.906.172L4.575 15.6Z" clip-rule="evenodd" />
+        </svg>
+      </div>
+      <div class="modal-title-section">
+        <h2 id="placesModalTitle">Discover Places</h2>
+        <p class="modal-subtitle" id="placesModalSubtitle">Loading attractions...</p>
+      </div>
+    </div>
+    
+    <!--Filter -->
+    
+    <div class="places-filter" id="placesFilter">
+      <!-- Filters will be inserted in this section -->
+    </div>
+    
+    <!-- Places Grid -->
+    <div class="places-grid" id="placesGrid">
+      <div class="places-loading">
+        <div class="loading-spinner"></div>
+        <p>Loading top attractions...</p>
+      </div>
+    </div>
+    
+    <div class="places-map-container" id="placesMap" style="margin-top: 20px;">
+      
+    </div>
+    
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('discoverPlacesModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add to Day Selection Modal -->
+<div class="modal" id="addToDayModal">
+  <div class="modal-overlay" onclick="closeModal('addToDayModal')"></div>
+  <div class="modal-container modal-small">
+    <button class="modal-close" onclick="closeModal('addToDayModal')">✕</button>
+    
+    <div class="modal-header-enhanced">
+      <div class="modal-icon-badge">
+        <!-- Importing icon using link -->
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ffe2d1" class="edit-icon">
+         <path d="M12.75 12.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM7.5 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM8.25 17.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM9.75 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM10.5 17.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM12 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM12.75 17.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM14.25 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM15 17.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM16.5 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM15 12.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM16.5 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z" />
+         <path fill-rule="evenodd" d="M6.75 2.25A.75.75 0 0 1 7.5 3v1.5h9V3A.75.75 0 0 1 18 3v1.5h.75a3 3 0 0 1 3 3v11.25a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3V7.5a3 3 0 0 1 3-3H6V3a.75.75 0 0 1 .75-.75Zm13.5 9a1.5 1.5 0 0 0-1.5-1.5H5.25a1.5 1.5 0 0 0-1.5 1.5v7.5a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5v-7.5Z" clip-rule="evenodd" />
+        </svg>
+
+      </div>
+      <div class="modal-title-section">
+        <h2>Add to Itinerary</h2>
+        <p class="modal-subtitle" id="selectedPlaceName"></p>
+      </div>
+    </div>
+    
+    <p>Select which day to add this activity:</p>
+    
+    <div class="day-selection" id="daySelection">
+      <!-- Day options will be inserted in this section -->
+    </div>
+    
+    <div class="form-group" style="margin-top: 20px;">
+      <label class="form-label">⏰ Suggested Time</label>
+      <input type="time" id="suggestedTime" class="form-input" value="10:00">
+    </div>
+    
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('addToDayModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addSelectedPlaceToItinerary()">Add to Day</button>
+    </div>
+  </div>
+</div>
+
+<script src="itinerary-manager.js"></script> <!-- Connecting it to the javacscipt-->
+<script src="passport.js"></script>    <!-- Connecting it to the javacscipt-->
+</body>
+</html> 
